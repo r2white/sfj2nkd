@@ -397,13 +397,13 @@
 <script>
     // 默认阶梯
     const DEFAULT_CUMULATIVE = [
-        { upper: 10, ratePct: 30 }, { upper: 20, ratePct: 30 }, { upper: 50, ratePct: 25 },
-        { upper: 80, ratePct: 15 }, { upper: 100, ratePct: 10 }, { upper: 200, ratePct: 5 },
-        { upper: Infinity, ratePct: 3 }
+        { upper: 20, ratePct: 40 }, { upper: 50, ratePct: 30 }, { upper: 100, ratePct: 20 },
+        { upper: 200, ratePct: 15 }, { upper: 300, ratePct: 10 }, 
+        { upper: Infinity, ratePct: 8 }
     ];
     const DEFAULT_ANNUAL = [
-        { upper: 10, ratePct: 30 }, { upper: 20, ratePct: 25 }, { upper: 50, ratePct: 15 },
-        { upper: 80, ratePct: 10 }, { upper: 100, ratePct: 8 }, { upper: Infinity, ratePct: 5 }
+        { upper: 20, ratePct: 30 }, { upper: 50, ratePct: 25 }, { upper: 100, ratePct: 15 },
+        { upper: 200, ratePct: 8 }, { upper: 300, ratePct: 5 }, { upper: Infinity, ratePct: 3 }
     ];
 
     let cumulativeTiers = JSON.parse(JSON.stringify(DEFAULT_CUMULATIVE));
