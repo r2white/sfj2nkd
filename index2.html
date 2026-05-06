@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>版税规划器 | 双方案对比 | 阶梯税率工具</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Roboto', 'Noto Sans', sans-serif;
+        }
+
+        body {
+            background: #eef2f8;
+            margin: 0;
+            padding: 24px 20px;
+        }
+
+        .container {
+            max-width: 1500px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.06);
+            margin-bottom: 28px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 18px 28px;
+            background: #ffffff;
+            border-bottom: 2px solid #eff3f8;
+            font-weight: 700;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+
+        .card-body {
+            padding: 24px 28px;
+        }
+
+        .config-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .config-table th, .config-table td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #edf2f7;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .config-table th {
+            background: #f8fafd;
+            font-weight: 600;
+            color: #1e2f41;
+        }
+
+        .config-input {
+            width: 100px;
+            padding: 8px 8px;
+            border: 1px solid #cfdfed;
+            border-radius: 16px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .cost-input {
+            width: 110px;
+            background-color: #fffaf0;
+        }
+
+        .badge {
+            background: #ecfdf5;
+            color: #1e6f5c;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .btn-reset, .btn-save, .btn-export, .btn-import {
+            background: #B0B0B0;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-save {
+            background: #e6f7ec;
+            color: #1e6f5c;
+        }
+        .btn-export {
+            background: #eef2ff;
+            color: #1e4a76;
+        }
+        .btn-import {
+            background: #fff0e6;
+            color: #b45309;
+        }
+
+        .action-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .result-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            margin-top: 20px;
+        }
+
+        .scheme-card {
+            flex: 1;
+            min-width: 360px;
+            background: #fefefe;
+            border-radius: 24px;
+            border: 1px solid #eef2fc;
+            overflow-x: auto;
+        }
+
+        .scheme-title {
+            background: #f7f9fe;
+            padding: 14px 20px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            border-bottom: 2px solid #e6edf6;
+        }
+
+        .royalty-sum {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #1f3b4c;
+            margin: 16px 20px;
+        }
+
+        .year-detail {
+            padding: 0 20px 20px 20px;
+            font-size: 0.8rem;
+        }
+
+        .year-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed #e9f0f5;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .insight {
+            background: #fefaf0;
+            border-left: 4px solid #f3b33d;
+            padding: 14px 20px;
+            border-radius: 20px;
+            margin-top: 20px;
+            font-size: 0.85rem;
+        }
+
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .warning-text {
+            color: #ca8a04;
+            font-size: 0.75rem;
+        }
+
+        button {
+            background: #2c7a64;
+            color: white;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 28px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .year-plan-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+        }
+        .year-plan-table th, .year-plan-table td {
+            padding: 12px 8px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: center;
+        }
+        .year-plan-table th {
+            background: #f1f5f9;
+            font-weight: 600;
+        }
+        .profit-positive {
+            color: #15803d;
+            font-weight: 600;
+        }
+        .profit-negative {
+            color: #b91c1c;
+            font-weight: 600;
+        }
+        .add-year-btn {
+            background: #eef2fa;
+            color: #2d4a6e;
+            margin-top: 12px;
+            width: 100%;
+        }
+        .scenario-tab {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 8px;
+        }
+        .scenario-btn {
+            background: transparent;
+            color: #4b5563;
+            border: none;
+            padding: 8px 24px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 40px;
+        }
+        .scenario-btn.active {
+            background: #2c7a64;
+            color: white;
+        }
+        .scenario-panel {
+            display: none;
+        }
+        .scenario-panel.active-panel {
+            display: block;
+        }
+        .comparison-banner {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: white;
+            padding: 18px 24px;
+            border-radius: 28px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .comparison-stat {
+            text-align: center;
+            flex: 1;
+        }
+        .comparison-stat .label {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+        .comparison-stat .value {
+            font-size: 1.6rem;
+            font-weight: 800;
+        }
+        @media (max-width: 750px) {
+            .card-body { padding: 16px; }
+            .config-input { width: 70px; }
+            .cost-input { width: 85px; }
+            .scheme-card { min-width: 300px; }
+            .comparison-stat .value { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <div class="card-header">
+            <span>⚙️ 方案管理</span>
+            <div class="action-bar" style="margin-bottom:0; border-bottom:none; padding-bottom:0;">
+                <button id="saveToUrlBtn" class="btn-save">🔗 保存到链接</button>
+                <button id="exportJsonBtn" class="btn-export">📎 导出JSON</button>
+                <button id="importJsonBtn" class="btn-import">📂 导入JSON</button>
+                <input type="file" id="importJsonInput" style="display:none;">
+                <button id="resetDefaultBtn" class="btn-reset">↺ 恢复默认</button>
+            </div>
+        </div>
+        <div class="card-body" style="padding-top:8px">
+            <div class="warning-text">✨ 支持双方案对比，动态增减年份。阶梯最后一行自动作为最终档位。</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><span>📐 版税阶梯规则（分段累进）</span></div>
+        <div class="card-body">
+            <div style="display: flex; flex-wrap: wrap; gap: 32px;">
+                <div style="flex:1">
+                    <h3 style="font-size:1rem">📊 累计销量阶梯</h3>
+                    <div class="warning-text" style="margin-bottom:8px">* 超出左侧上限的部分适用对应税率</div>
+                    <table class="config-table" id="cumulativeTiersTable">
+                        <thead><tr><th>销量上限（万册）</th><th>税率（%）</th><th></th></tr></thead>
+                        <tbody id="cumulativeTbody"></tbody>
+                    </table>
+                    <button id="addCumulativeRow" style="margin-top:12px; background:#eef2fa; color:#2d4a6e;">+ 增加阶梯</button>
+                </div>
+                <div style="flex:1">
+                    <h3 style="font-size:1rem">📅 年度销量阶梯</h3>
+                    <div class="warning-text" style="margin-bottom:8px">* 超出左侧上限的部分适用对应税率</div>
+                    <table class="config-table" id="annualTiersTable">
+                        <thead><tr><th>年销量上限（万册）</th><th>税率（%）</th><th></th></tr></thead>
+                        <tbody id="annualTbody"></tbody>
+                    </table>
+                    <button id="addAnnualRow" style="margin-top:12px; background:#eef2fa; color:#2d4a6e;">+ 增加阶梯</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><span>📊 双方案经营数据</span><span class="badge">销量(万册)/成本(万元)</span></div>
+        <div class="card-body">
+            <div class="scenario-tab">
+                <button id="highScenarioTab" class="scenario-btn active">🚀 销量高方案</button>
+                <button id="lowScenarioTab" class="scenario-btn">🐢 销量低方案</button>
+            </div>
+            <div id="highPanel" class="scenario-panel active-panel">
+                <button id="addHighYearBtn" class="add-year-btn">➕ 添加年份</button>
+                <div style="overflow-x:auto">
+                    <table class="year-plan-table">
+                        <thead><tr><th>年份</th><th>销量（万册）</th><th>成本（万元）</th><th>操作</th></tr></thead>
+                        <tbody id="highYearTbody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="lowPanel" class="scenario-panel">
+                <button id="addLowYearBtn" class="add-year-btn">➕ 添加年份</button>
+                <div style="overflow-x:auto">
+                    <table class="year-plan-table">
+                        <thead><tr><th>年份</th><th>销量（万册）</th><th>成本（万元）</th><th>操作</th></tr></thead>
+                        <tbody id="lowYearTbody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="flex-between" style="margin-top:20px">
+                <button id="refreshComparisonBtn">🔄 刷新对比</button>
+                <span style="font-size:0.75rem">* 修改自动更新</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><span>💰 版税对比</span><span>定价10元/册</span></div>
+        <div class="card-body">
+            <div id="comparisonBanner" class="comparison-banner"></div>
+            <div class="result-grid" id="resultArea"></div>
+            <div id="dynamicAdvice" class="insight"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ========== 默认配置 ==========
+    // 累计阶梯：上限（万册）→ 税率%
+    const DEFAULT_CUMULATIVE = [
+        { upper: 20, ratePct: 40 },
+        { upper: 50, ratePct: 30 },
+        { upper: 100, ratePct: 20 },
+        { upper: 200, ratePct: 15 },
+        { upper: 300, ratePct: 10 },
+        { upper: Infinity, ratePct: 8 }
+    ];
+    
+    // 年度阶梯
+    const DEFAULT_ANNUAL = [
+        { upper: 20, ratePct: 30 },
+        { upper: 50, ratePct: 25 },
+        { upper: 100, ratePct: 15 },
+        { upper: 200, ratePct: 8 },
+        { upper: 300, ratePct: 5 },
+        { upper: Infinity, ratePct: 3 }
+    ];
+    
+    // 高方案：2025-2032
+    const DEFAULT_HIGH = [
+        { year: 2025, sales: 0, cost: 70 }, { year: 2026, sales: 20, cost: 100 },
+        { year: 2027, sales: 50, cost: 50 }, { year: 2028, sales: 80, cost: 15 },
+        { year: 2029, sales: 100, cost: 70 }, { year: 2030, sales: 80, cost: 50 },
+        { year: 2031, sales: 50, cost: 15 }, { year: 2032, sales: 20, cost: 15 }
+    ];
+    
+    // 低方案：2025-2032
+    const DEFAULT_LOW = [
+        { year: 2025, sales: 0, cost: 70 }, { year: 2026, sales: 10, cost: 100 },
+        { year: 2027, sales: 30, cost: 50 }, { year: 2028, sales: 50, cost: 15 },
+        { year: 2029, sales: 80, cost: 50 }, { year: 2030, sales: 50, cost: 15 },
+        { year: 2031, sales: 20, cost: 5 }, { year: 2032, sales: 10, cost: 5 }
+    ];
+
+    let cumulativeTiers = JSON.parse(JSON.stringify(DEFAULT_CUMULATIVE));
+    let annualTiers = JSON.parse(JSON.stringify(DEFAULT_ANNUAL));
+    let highRecords = JSON.parse(JSON.stringify(DEFAULT_HIGH));
+    let lowRecords = JSON.parse(JSON.stringify(DEFAULT_LOW));
+
+    // ========== 版税计算函数 ==========
+    function calcProgressiveRoyalty(salesTenThousand, tiers) {
+        if (salesTenThousand <= 0) return 0;
+        let remaining = salesTenThousand;
+        let prevUpper = 0;
+        let total = 0;
+        for (let i = 0; i < tiers.length; i++) {
+            const tier = tiers[i];
+            const upper = tier.upper;
+            const rate = tier.ratePct / 100;
+            if (remaining <= 0) break;
+            let segment = 0;
+            if (upper === Infinity) {
+                segment = remaining;
+            } else {
+                const width = upper - prevUpper;
+                if (width <= 0) { prevUpper = upper; continue; }
+                segment = Math.min(remaining, width);
+            }
+            if (segment > 0) {
+                total += segment * 10000 * 10 * rate;
+                remaining -= segment;
+            }
+            prevUpper = upper;
+        }
+        return total;
+    }
+
+    // 排序阶梯（确保末档在最后，且保留自己的税率）
+    function sortCumulative() {
+        cumulativeTiers.sort((a,b) => {
+            if (a.upper === Infinity) return 1;
+            if (b.upper === Infinity) return -1;
+            return a.upper - b.upper;
+        });
+        // 确保最后一条是 Infinity（末档使用自己的税率，不覆盖）
+        if (cumulativeTiers.length && cumulativeTiers[cumulativeTiers.length-1].upper !== Infinity) {
+            cumulativeTiers.push({ upper: Infinity, ratePct: 8 });
+        }
+    }
+    
+    function sortAnnual() {
+        annualTiers.sort((a,b) => {
+            if (a.upper === Infinity) return 1;
+            if (b.upper === Infinity) return -1;
+            return a.upper - b.upper;
+        });
+        if (annualTiers.length && annualTiers[annualTiers.length-1].upper !== Infinity) {
+            annualTiers.push({ upper: Infinity, ratePct: 3 });
+        }
+    }
+
+    // 渲染阶梯表格
+    function renderTiers() {
+        const ct = document.getElementById('cumulativeTbody');
+        const at = document.getElementById('annualTbody');
+        
+        // 累计阶梯
+        ct.innerHTML = '';
+        for (let i = 0; i < cumulativeTiers.length; i++) {
+            const tier = cumulativeTiers[i];
+            const isLast = (i === cumulativeTiers.length - 1);
+            const row = ct.insertRow();
+            
+            // 上限列
+            const upperCell = row.insertCell(0);
+            if (isLast) {
+                const prevUpper = i > 0 ? cumulativeTiers[i-1].upper : 0;
+                upperCell.innerHTML = `<span style="font-weight:500;color:#1e6f5c;">超过 ${prevUpper} 万册及以上</span>`;
+            } else {
+                const input = document.createElement('input');
+                input.type = 'number';
+                input.step = '1';
+                input.value = (tier.upper !== undefined && tier.upper !== Infinity) ? tier.upper : '';
+                input.placeholder = '阈值';
+                input.style.width = '100px';
+                input.classList.add('config-input');
+                input.addEventListener('change', (e) => {
+                    let val = parseFloat(e.target.value);
+                    if (!isNaN(val) && val > 0) {
+                        cumulativeTiers[i].upper = val;
+                        sortCumulative();
+                        renderTiers();
+                        fullRefresh();
+                    }
+                });
+                upperCell.appendChild(input);
+            }
+            
+            // 税率列
+            const rateCell = row.insertCell(1);
+            const rateInput = document.createElement('input');
+            rateInput.type = 'number';
+            rateInput.step = '0.5';
+            rateInput.value = tier.ratePct;
+            rateInput.style.width = '85px';
+            rateInput.classList.add('config-input');
+            rateInput.addEventListener('change', (e) => {
+                let val = parseFloat(e.target.value);
+                if (!isNaN(val) && val >= 0) {
+                    cumulativeTiers[i].ratePct = val;
+                    fullRefresh();
+                }
+            });
+            rateCell.appendChild(rateInput);
+            
+            // 操作列
+            const actionCell = row.insertCell(2);
+            if (!isLast) {
+                const delBtn = document.createElement('button');
+                delBtn.textContent = '✖';
+                delBtn.style.background = '#fff0f0';
+                delBtn.style.color = '#b91c1c';
+                delBtn.style.padding = '4px 8px';
+                delBtn.style.borderRadius = '30px';
+                delBtn.style.fontSize = '12px';
+                delBtn.style.cursor = 'pointer';
+                delBtn.onclick = () => {
+                    if (cumulativeTiers.length <= 2) {
+                        alert('至少保留一个档位');
+                        return;
+                    }
+                    cumulativeTiers.splice(i, 1);
+                    sortCumulative();
+                    renderTiers();
+                    fullRefresh();
+                };
+                actionCell.appendChild(delBtn);
+            } else {
+                actionCell.innerHTML = '<span style="color:#aaa;">末档</span>';
+            }
+        }
+        
+        // 年度阶梯
+        at.innerHTML = '';
+        for (let i = 0; i < annualTiers.length; i++) {
+            const tier = annualTiers[i];
+            const isLast = (i === annualTiers.length - 1);
+            const row = at.insertRow();
+            
+            const upperCell = row.insertCell(0);
+            if (isLast) {
+                const prevUpper = i > 0 ? annualTiers[i-1].upper : 0;
+                upperCell.innerHTML = `<span style="font-weight:500;color:#1e6f5c;">超过 ${prevUpper} 万册及以上</span>`;
+            } else {
+                const input = document.createElement('input');
+                input.type = 'number';
+                input.step = '1';
+                input.value = (tier.upper !== undefined && tier.upper !== Infinity) ? tier.upper : '';
+                input.placeholder = '阈值';
+                input.style.width = '100px';
+                input.classList.add('config-input');
+                input.addEventListener('change', (e) => {
+                    let val = parseFloat(e.target.value);
+                    if (!isNaN(val) && val > 0) {
+                        annualTiers[i].upper = val;
+                        sortAnnual();
+                        renderTiers();
+                        fullRefresh();
+                    }
+                });
+                upperCell.appendChild(input);
+            }
+            
+            const rateCell = row.insertCell(1);
+            const rateInput = document.createElement('input');
+            rateInput.type = 'number';
+            rateInput.step = '0.5';
+            rateInput.value = tier.ratePct;
+            rateInput.classList.add('config-input');
+            rateInput.addEventListener('change', (e) => {
+                let val = parseFloat(e.target.value);
+                if (!isNaN(val) && val >= 0) {
+                    annualTiers[i].ratePct = val;
+                    fullRefresh();
+                }
+            });
+            rateCell.appendChild(rateInput);
+            
+            const actionCell = row.insertCell(2);
+            if (!isLast) {
+                const delBtn = document.createElement('button');
+                delBtn.textContent = '✖';
+                delBtn.style.background = '#fff0f0';
+                delBtn.style.color = '#b91c1c';
+                delBtn.style.padding = '4px 8px';
+                delBtn.style.borderRadius = '30px';
+                delBtn.style.fontSize = '12px';
+                delBtn.style.cursor = 'pointer';
+                delBtn.onclick = () => {
+                    if (annualTiers.length <= 2) {
+                        alert('至少保留一个档位');
+                        return;
+                    }
+                    annualTiers.splice(i, 1);
+                    sortAnnual();
+                    renderTiers();
+                    fullRefresh();
+                };
+                actionCell.appendChild(delBtn);
+            } else {
+                actionCell.innerHTML = '<span style="color:#aaa;">末档</span>';
+            }
+        }
+    }
+
+    // 渲染方案数据表格
+    function renderScenarios() {
+        const renderOne = (records, tbodyId, onUpdate, onDel) => {
+            const tbody = document.getElementById(tbodyId);
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            [...records].sort((a,b) => a.year - b.year).forEach((rec, idx) => {
+                const row = tbody.insertRow();
+                row.insertCell(0).innerText = rec.year;
+                
+                const salesCell = row.insertCell(1);
+                const sinp = document.createElement('input');
+                sinp.type = 'number'; sinp.step = '0.5'; sinp.value = rec.sales;
+                sinp.classList.add('config-input'); sinp.style.width = '90px';
+                sinp.onchange = e => { let v = parseFloat(e.target.value); if (isNaN(v)) v = 0; onUpdate(idx, 'sales', Math.max(0, v)); };
+                salesCell.appendChild(sinp);
+                
+                const costCell = row.insertCell(2);
+                const cinp = document.createElement('input');
+                cinp.type = 'number'; cinp.step = '5'; cinp.value = rec.cost;
+                cinp.classList.add('config-input', 'cost-input'); cinp.style.width = '100px';
+                cinp.onchange = e => { let v = parseFloat(e.target.value); if (isNaN(v)) v = 0; onUpdate(idx, 'cost', Math.max(0, v)); };
+                costCell.appendChild(cinp);
+                
+                const actionCell = row.insertCell(3);
+                const delBtn = document.createElement('button');
+                delBtn.textContent = '🗑️';
+                delBtn.style.background = '#fee2e2';
+                delBtn.style.color = '#b91c1c';
+                delBtn.style.padding = '4px 8px';
+                delBtn.style.fontSize = '12px';
+                delBtn.style.cursor = 'pointer';
+                delBtn.onclick = () => onDel(idx);
+                actionCell.appendChild(delBtn);
+            });
+        };
+        
+        renderOne(highRecords, 'highYearTbody', 
+            (i,f,v) => { highRecords[i][f] = v; sortRecords(); fullRefresh(); },
+            (i) => { if (highRecords.length > 1) { highRecords.splice(i,1); sortRecords(); fullRefresh(); } else alert('至少保留一年'); });
+        renderOne(lowRecords, 'lowYearTbody',
+            (i,f,v) => { lowRecords[i][f] = v; sortRecords(); fullRefresh(); },
+            (i) => { if (lowRecords.length > 1) { lowRecords.splice(i,1); sortRecords(); fullRefresh(); } else alert('至少保留一年'); });
+    }
+    
+    function sortRecords() {
+        highRecords.sort((a,b) => a.year - b.year);
+        lowRecords.sort((a,b) => a.year - b.year);
+    }
+    
+    function addHighYear() {
+        let max = highRecords.length ? Math.max(...highRecords.map(r => r.year)) : 2025;
+        highRecords.push({ year: max + 1, sales: 0, cost: 0 });
+        sortRecords();
+        renderScenarios();
+        fullRefresh();
+    }
+    
+    function addLowYear() {
+        let max = lowRecords.length ? Math.max(...lowRecords.map(r => r.year)) : 2025;
+        lowRecords.push({ year: max + 1, sales: 0, cost: 0 });
+        sortRecords();
+        renderScenarios();
+        fullRefresh();
+    }
+    
+    // 核心计算
+    function computeForScenario(records) {
+        const sorted = [...records].sort((a,b) => a.year - b.year);
+        let cumTotal = 0, cumRes = [], annRes = [];
+        for (let rec of sorted) {
+            const costYuan = rec.cost * 10000;
+            const annRoyalty = calcProgressiveRoyalty(rec.sales, annualTiers);
+            const newCum = cumTotal + rec.sales;
+            const totalNow = calcProgressiveRoyalty(newCum, cumulativeTiers);
+            const totalPrev = calcProgressiveRoyalty(cumTotal, cumulativeTiers);
+            const cumRoyalty = totalNow - totalPrev;
+            annRes.push({ year: rec.year, sales: rec.sales, costWan: rec.cost, royalty: annRoyalty, profit: annRoyalty - costYuan });
+            cumRes.push({ year: rec.year, sales: rec.sales, costWan: rec.cost, royalty: cumRoyalty, profit: cumRoyalty - costYuan });
+            cumTotal = newCum;
+        }
+        let cumProfit = 0, annProfit = 0, cumDetails = [], annDetails = [];
+        for (let i = 0; i < cumRes.length; i++) {
+            cumProfit += cumRes[i].profit;
+            annProfit += annRes[i].profit;
+            cumDetails.push({ ...cumRes[i], runningProfit: cumProfit });
+            annDetails.push({ ...annRes[i], runningProfit: annProfit });
+        }
+        return {
+            cumDetails, annDetails,
+            totalCumProfit: cumProfit, totalAnnProfit: annProfit,
+            totalCumRoyalty: cumRes.reduce((s,d) => s + d.royalty, 0),
+            totalAnnRoyalty: annRes.reduce((s,d) => s + d.royalty, 0)
+        };
+    }
+    
+    function renderComparison() {
+        const high = computeForScenario(highRecords);
+        const low = computeForScenario(lowRecords);
+        
+        document.getElementById('comparisonBanner').innerHTML = `
+            <div class="comparison-stat"><div class="label">🚀销量高累计净利</div><div class="value ${high.totalCumProfit>=0?'profit-positive':'profit-negative'}">¥${Math.round(high.totalCumProfit).toLocaleString()}</div></div>
+            <div class="comparison-stat"><div class="label">📅销量高年度净利</div><div class="value ${high.totalAnnProfit>=0?'profit-positive':'profit-negative'}">¥${Math.round(high.totalAnnProfit).toLocaleString()}</div></div>
+            <div class="comparison-stat"><div class="label">🐢销量低累计净利</div><div class="value ${low.totalCumProfit>=0?'profit-positive':'profit-negative'}">¥${Math.round(low.totalCumProfit).toLocaleString()}</div></div>
+            <div class="comparison-stat"><div class="label">📅销量低年度净利</div><div class="value ${low.totalAnnProfit>=0?'profit-positive':'profit-negative'}">¥${Math.round(low.totalAnnProfit).toLocaleString()}</div></div>
+        `;
+        
+        const renderRows = (rows) => `
+            <div class="year-row">
+                <span style="font-weight:600;">年份</span>
+                <span style="font-weight:600;">销量(万)</span>
+                <span style="font-weight:600;">成本(万)</span>
+                <span style="font-weight:600;">版税(元)</span>
+                <span style="font-weight:600;">年利润(元)</span>
+                <span style="font-weight:600;">累计利润(元)</span>
+            </div>
+            ${rows.map(d => `<div class="year-row">
+                <span>${d.year}</span>
+                <span>${d.sales.toFixed(1)}</span>
+                <span>${d.costWan.toFixed(0)}</span>
+                <span>${Math.round(d.royalty).toLocaleString()}</span>
+                <span class="${d.profit>=0?'profit-positive':'profit-negative'}">${Math.round(d.profit).toLocaleString()}</span>
+                <span class="${d.runningProfit>=0?'profit-positive':'profit-negative'}">${Math.round(d.runningProfit).toLocaleString()}</span>
+            </div>`).join('')}
+        `;
+        
+        document.getElementById('resultArea').innerHTML = `
+            <div class="scheme-card">
+                <div class="scheme-title">🚀 销量高方案 · 累计阶梯</div>
+                <div class="royalty-sum">总版税: ¥ ${Math.round(high.totalCumRoyalty).toLocaleString()} | 净利: <span class="${high.totalCumProfit>=0?'profit-positive':'profit-negative'}">${high.totalCumProfit>=0?'+':''}${Math.round(high.totalCumProfit).toLocaleString()}</span></div>
+                <div class="year-detail">${renderRows(high.cumDetails)}</div>
+                <div class="scheme-title" style="border-top:1px solid #eef2fc;">📅 销量高方案 · 年度阶梯</div>
+                <div class="royalty-sum">总版税: ¥ ${Math.round(high.totalAnnRoyalty).toLocaleString()} | 净利: <span class="${high.totalAnnProfit>=0?'profit-positive':'profit-negative'}">${high.totalAnnProfit>=0?'+':''}${Math.round(high.totalAnnProfit).toLocaleString()}</span></div>
+                <div class="year-detail">${renderRows(high.annDetails)}</div>
+            </div>
+            <div class="scheme-card">
+                <div class="scheme-title">🐢 销量低方案 · 累计阶梯</div>
+                <div class="royalty-sum">总版税: ¥ ${Math.round(low.totalCumRoyalty).toLocaleString()} | 净利: <span class="${low.totalCumProfit>=0?'profit-positive':'profit-negative'}">${low.totalCumProfit>=0?'+':''}${Math.round(low.totalCumProfit).toLocaleString()}</span></div>
+                <div class="year-detail">${renderRows(low.cumDetails)}</div>
+                <div class="scheme-title" style="border-top:1px solid #eef2fc;">📅 销量低方案 · 年度阶梯</div>
+                <div class="royalty-sum">总版税: ¥ ${Math.round(low.totalAnnRoyalty).toLocaleString()} | 净利: <span class="${low.totalAnnProfit>=0?'profit-positive':'profit-negative'}">${low.totalAnnProfit>=0?'+':''}${Math.round(low.totalAnnProfit).toLocaleString()}</span></div>
+                <div class="year-detail">${renderRows(low.annDetails)}</div>
+            </div>
+        `;
+        
+        const diffCum = high.totalCumProfit - low.totalCumProfit;
+        const diffAnn = high.totalAnnProfit - low.totalAnnProfit;
+        let advice = `高方案累计净收益比低方案 ${diffCum>=0?'高':'低'} ${Math.abs(diffCum).toLocaleString()} 元；年度阶梯 ${diffAnn>=0?'高':'低'} ${Math.abs(diffAnn).toLocaleString()} 元。`;
+        document.getElementById('dynamicAdvice').innerHTML = `<strong>💡 双方案对比分析</strong><br>${advice}`;
+    }
+    
+    function fullRefresh() {
+        renderScenarios();
+        renderComparison();
+    }
+    
+    // 配置保存/加载
+    function getCurrentConfig() {
+        return { cumulativeTiers, annualTiers, highRecords, lowRecords, version: "5.0" };
+    }
+    
+    function loadConfig(cfg) {
+        if (cfg.cumulativeTiers) cumulativeTiers = cfg.cumulativeTiers;
+        if (cfg.annualTiers) annualTiers = cfg.annualTiers;
+        if (cfg.highRecords) highRecords = cfg.highRecords;
+        if (cfg.lowRecords) lowRecords = cfg.lowRecords;
+        sortCumulative(); sortAnnual(); sortRecords();
+        renderTiers(); fullRefresh();
+    }
+    
+    function saveToURL() {
+        const json = JSON.stringify(getCurrentConfig());
+        const encoded = btoa(encodeURIComponent(json));
+        const url = new URL(location.href);
+        url.searchParams.set('plan', encoded);
+        history.pushState({}, '', url);
+        alert('✅ 方案已保存到当前链接！复制地址栏即可分享');
+    }
+    
+    function loadFromURL() {
+        const enc = new URLSearchParams(location.search).get('plan');
+        if (enc) {
+            try {
+                loadConfig(JSON.parse(decodeURIComponent(atob(enc))));
+                return true;
+            } catch(e) { console.warn('URL解析失败'); }
+        }
+        return false;
+    }
+    
+    function exportJSON() {
+        const blob = new Blob([JSON.stringify(getCurrentConfig(), null, 2)], {type: 'application/json'});
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `royalty_plan_${new Date().toISOString().slice(0,19).replace(/:/g, '-')}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        alert('📁 方案已导出');
+    }
+    
+    function importJSON(file) {
+        const reader = new FileReader();
+        reader.onload = e => {
+            try {
+                loadConfig(JSON.parse(e.target.result));
+                alert('✅ 方案导入成功');
+            } catch(err) {
+                alert('❌ 文件解析失败，请确保是有效的JSON配置文件');
+            }
+        };
+        reader.readAsText(file);
+    }
+    
+    function resetDefault() {
+        cumulativeTiers = JSON.parse(JSON.stringify(DEFAULT_CUMULATIVE));
+        annualTiers = JSON.parse(JSON.stringify(DEFAULT_ANNUAL));
+        highRecords = JSON.parse(JSON.stringify(DEFAULT_HIGH));
+        lowRecords = JSON.parse(JSON.stringify(DEFAULT_LOW));
+        sortCumulative(); sortAnnual(); sortRecords();
+        renderTiers(); fullRefresh();
+        alert('已恢复默认方案');
+    }
+    
+    function addCumulativeRow() {
+        let max = 0;
+        for (let t of cumulativeTiers) if (t.upper !== Infinity && t.upper > max) max = t.upper;
+        cumulativeTiers.splice(cumulativeTiers.length - 1, 0, { upper: max + 50, ratePct: 8 });
+        sortCumulative();
+        renderTiers();
+        fullRefresh();
+    }
+    
+    function addAnnualRow() {
+        let max = 0;
+        for (let t of annualTiers) if (t.upper !== Infinity && t.upper > max) max = t.upper;
+        annualTiers.splice(annualTiers.length - 1, 0, { upper: max + 50, ratePct: 5 });
+        sortAnnual();
+        renderTiers();
+        fullRefresh();
+    }
+    
+    // 事件绑定
+    document.getElementById('saveToUrlBtn').onclick = saveToURL;
+    document.getElementById('exportJsonBtn').onclick = exportJSON;
+    document.getElementById('importJsonBtn').onclick = () => document.getElementById('importJsonInput').click();
+    document.getElementById('importJsonInput').onchange = e => { if (e.target.files.length) importJSON(e.target.files[0]); e.target.value = ''; };
+    document.getElementById('resetDefaultBtn').onclick = resetDefault;
+    document.getElementById('refreshComparisonBtn').onclick = fullRefresh;
+    document.getElementById('addCumulativeRow').onclick = addCumulativeRow;
+    document.getElementById('addAnnualRow').onclick = addAnnualRow;
+    document.getElementById('addHighYearBtn').onclick = addHighYear;
+    document.getElementById('addLowYearBtn').onclick = addLowYear;
+    document.getElementById('highScenarioTab').onclick = () => {
+        document.getElementById('highPanel').classList.add('active-panel');
+        document.getElementById('lowPanel').classList.remove('active-panel');
+        document.getElementById('highScenarioTab').classList.add('active');
+        document.getElementById('lowScenarioTab').classList.remove('active');
+    };
+    document.getElementById('lowScenarioTab').onclick = () => {
+        document.getElementById('lowPanel').classList.add('active-panel');
+        document.getElementById('highPanel').classList.remove('active-panel');
+        document.getElementById('lowScenarioTab').classList.add('active');
+        document.getElementById('highScenarioTab').classList.remove('active');
+    };
+    
+    // 初始化
+    sortCumulative(); sortAnnual(); sortRecords();
+    renderTiers();
+    if (!loadFromURL()) fullRefresh();
+</script>
+</body>
+</html>
